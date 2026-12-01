@@ -10,6 +10,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "eslint": "^8.57.1",
     "jsdom": "^25.0.1",
     "vitest": "^2.1.9"
   }
