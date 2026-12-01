@@ -1,0 +1,21 @@
+repos:
+  - repo: local
+    hooks:
+      - id: backend-lint
+        name: Lint backend (Checkstyle)
+        entry: mvn -q -f backend/pom.xml checkstyle:check
+        language: system
+        pass_filenames: false
+        files: ^backend/.*\.java$
+      - id: frontend-lint
+        name: Lint frontend (ESLint)
+        entry: npx --prefix frontend eslint frontend/logic.js frontend/app.js
+        language: system
+        pass_filenames: false
+        files: ^frontend/.*\.js$
+      - id: backend-unit-tests
+        name: Tests unitaires backend
+        entry: mvn -q -f backend/pom.xml test
+        language: system
+        pass_filenames: false
+        files: ^backend/.*\.java$
