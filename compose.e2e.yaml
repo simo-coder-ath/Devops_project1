@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: e2edb
+      POSTGRES_USER: e2euser
+      POSTGRES_PASSWORD: e2epass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U e2euser -d e2edb"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/e2edb
+      DB_USER: e2euser
+      DB_PASSWORD: e2epass
+      DDL_AUTO: update
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
