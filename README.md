@@ -46,3 +46,69 @@ Application full stack (CRUD utilisateurs) : frontend Nginx, backend Spring Boot
 ### Choix pour ce projet
 
 GitHub Flow : une seule version en production, livraisons fréquentes, équipe réduite.
+
+
+## Tests
+
+Ordre d'exécution : unitaires, puis composant, puis intégration, puis end-to-end.
+Les tests ne touchent jamais le volume de développement (`db_data`).
+
+### Dépendances
+
+| Outil | Version | Pour |
+|---|---|---|
+| JDK | 21 | tests backend |
+| Maven | 3.9+ | tests backend |
+| Node.js | 20+ | tests frontend et E2E |
+| Docker Desktop (Compose v2) | récent | intégration et E2E |
+
+Bibliothèques (installées automatiquement) : JUnit 5, Mockito, Spring Boot Test, MockMvc, Vitest 2, jsdom 25, Playwright 1.49.
+
+### Vue d'ensemble : réel, simulé, vérifié
+
+| Niveau | Fichier | Réel | Simulé | Comportement vérifié |
+|---|---|---|---|---|
+| Unitaire backend | `UserServiceTest` | `UserService` | `UserRepository` (Mockito) | règles métier : email unique, utilisateur absent, création, modification, suppression |
+| Unitaire frontend | `logic.test.js` | fonctions de `logic.js`, DOM jsdom | `fetch` (vi.fn) | préparation des requêtes, formatage des erreurs, affichage sans XSS, choix POST/PUT |
+| Composant | `UserControllerTest` | controller, routes HTTP, JSON, validation, gestion d'erreurs | `UserService` (MockitoBean), pas de base | statuts 200/201/204, JSON, erreurs 400/404/409 |
+| Intégration | `UserIntegrationIT` | backend complet + PostgreSQL de test | rien (pas de frontend) | création puis relecture, modification, suppression, erreurs 400/404/409 |
+| E2E | `users.spec.js` | navigateur, Nginx, backend, PostgreSQL | rien | ajout via le formulaire, persistance après rechargement, suppression |
+
+### Lancer les tests
+
+**1. Unitaires et composant backend** (sans Docker) :
+
+    cd backend
+    mvn test
+
+**2. Unitaires frontend** :
+
+    cd frontend
+    npm install
+    npm test
+
+**3. Intégration** (PostgreSQL de test sur le port 5433, sans volume) :
+
+    docker compose -p devops_test -f compose.test.yaml up -d --wait
+    cd backend
+    mvn verify
+    cd ..
+    docker compose -p devops_test -f compose.test.yaml down
+
+**4. End-to-end** (stack complète sur le port 8081, base jetable) :
+
+    docker compose -p devops_e2e -f compose.e2e.yaml up -d --build
+    cd e2e
+    npm install
+    npx playwright install chromium
+    npm test
+    cd ..
+    docker compose -p devops_e2e -f compose.e2e.yaml down -v
+
+Attendre environ 20 secondes après le `up` : Spring met du temps à démarrer.
+
+### Isolation des données
+
+- Intégration : conteneur `devops_test`, `tmpfs`, aucun volume.
+- E2E : projet `devops_e2e`, port 8081, volume jetable supprimé par `down -v`.
+- Dev : projet `devops_projet`, volume `db_data`, jamais touché.
