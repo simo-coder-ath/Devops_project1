@@ -1,0 +1,11 @@
+stages:
+  - test
+
+runner-check:
+  stage: test
+  tags:
+    - docker
+  image: alpine:3.20
+  script:
+    - echo "Job exécuté par le runner Docker"
+    - uname -a
