@@ -1,4 +1,4 @@
 .env
-node_modulestest-results
-playwright-report
 node_modules/
+test-results/
+playwright-report/
