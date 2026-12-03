@@ -112,3 +112,42 @@ Attendre environ 20 secondes après le `up` : Spring met du temps à démarrer.
 - Intégration : conteneur `devops_test`, `tmpfs`, aucun volume.
 - E2E : projet `devops_e2e`, port 8081, volume jetable supprimé par `down -v`.
 - Dev : projet `devops_projet`, volume `db_data`, jamais touché.
+
+
+
+
+
+
+
+
+
+## Contrôles avant commit (pre-commit)
+
+Avant chaque commit, le lint et les tests unitaires tournent automatiquement et bloquent le commit en cas d'échec.
+
+### Prérequis
+- Python 3 et pip
+- JDK 21 et Maven (backend)
+- Node.js 20+ (frontend)
+
+### Installation
+    pip install pre-commit
+    pre-commit install
+    cd frontend
+    npm install
+    cd ..
+
+### Lancer tous les contrôles manuellement
+    pre-commit run --all-files
+
+### Hooks configurés (`.pre-commit-config.yaml`)
+| Hook | Outil | Déclenché par |
+|---|---|---|
+| Lint backend | Checkstyle (imports inutilisés) | fichiers `backend/**/*.java` |
+| Lint frontend | ESLint | fichiers `frontend/**/*.js` |
+| Tests unitaires backend | `mvn test` | fichiers `backend/**/*.java` |
+
+Si un hook échoue, le commit est refusé : corrige, puis refais `git add` et `git commit`.
+
+
+
